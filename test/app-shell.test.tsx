@@ -1,0 +1,41 @@
+import { render, screen } from "@testing-library/react";
+import { describe, expect, it } from "vitest";
+import { App } from "../src/App";
+import { systemClock } from "../src/clock";
+import { STORAGE_KEY, loadTopics, saveTopics } from "../src/topics/storage";
+import { fixedClock, memoryStorage } from "./helpers";
+
+const topic = { id: "t1", title: "Design a rate limiter", category: "System design", createdAt: "2026-01-01T00:00:00.000Z" } as const;
+
+describe("app shell", () => {
+  it("shows the title and an empty state with no saved topics", () => {
+    render(<App storage={memoryStorage()} now={fixedClock()} />);
+    expect(screen.getByRole("heading", { name: "FDE Tracker" })).toBeInTheDocument();
+    expect(screen.getByRole("status")).toHaveTextContent("No topics yet.");
+  });
+
+  it("lists saved topics", () => {
+    const storage = memoryStorage();
+    saveTopics(storage, [topic]);
+    render(<App storage={storage} now={fixedClock()} />);
+    expect(screen.getByRole("list", { name: "Topics" })).toHaveTextContent("Design a rate limiter");
+  });
+});
+
+describe("topic storage", () => {
+  it("round-trips topics", () => {
+    const storage = memoryStorage();
+    saveTopics(storage, [topic]);
+    expect(loadTopics(storage)).toEqual([topic]);
+  });
+
+  it.each([["not json"], ['[{"id":""}]'], ['{"a":1}']])("treats corrupt data %s as empty", (raw) => {
+    expect(loadTopics(memoryStorage({ [STORAGE_KEY]: raw }))).toEqual([]);
+  });
+});
+
+describe("system clock", () => {
+  it("returns a real Date", () => {
+    expect(systemClock()).toBeInstanceOf(Date);
+  });
+});
