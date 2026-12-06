@@ -20,6 +20,43 @@ npm run build      # static site in dist/
 to Netlify, Vercel or Cloudflare Pages (build command `npm run build`, output `dist`), or publish
 `dist/` with GitHub Pages.
 
+## Ship a new feature yourself (Claude Code CLI)
+Every feature goes through the factory. Run these in order.
+
+```bash
+# 1. One-time setup: Node 20+, git, Claude Code and the GitHub CLI
+npm install -g @anthropic-ai/claude-code
+claude            # sign in once, then /exit
+gh auth login     # /ship-ticket pushes the branch and opens the PR
+
+# 2. Get the repo
+mkdir -p ~/factory && cd ~/factory
+git clone https://github.com/majidraza1228/fde_tracking.git
+cd fde_tracking && npm install      # also points git at .githooks/
+
+# 3. Write the spec (inside Claude; hooks and CLAUDE.md load automatically)
+claude
+#   /new-spec "Export and import topics as a JSON backup"
+#   read specs/TASK-004-*.md, fix the acceptance criteria if needed, then /exit
+
+# 4. Give the ticket its own worktree and branch (main is never touched)
+ls specs/TASK-004-*                 # note the exact file name
+npm run factory:wt -- new TASK-004
+
+# 5. Ship it: planner -> test-writer -> builder -> reviewer -> PR
+cd ../fde_tracking-worktrees/task-004
+claude "/ship-ticket specs/TASK-004-json-backup.md"   # use the exact name from step 4
+
+# 6. Inspect before you read the diff (run inside the worktree)
+npm run factory:trace               # what the hooks saw and blocked
+cat .factory/runs/latest-verify.log # must show exit: 0
+```
+
+Then review the PR on GitHub (CI must be green) and merge it. Clean up with
+`cd ~/factory/fde_tracking && npm run factory:wt -- remove TASK-004`. For several tickets at once:
+`/parallel-tickets TASK-005 TASK-006`. Turn on "Automatically delete head branches" in the repo
+settings so stacked PRs retarget to `main` after each merge.
+
 ## How it is built: a Claude Code Software Factory
 Every change goes through the same pipeline, copied from
 [software-factory](https://github.com/majidraza1228/software-factory) using its `PLAYBOOK.md`:

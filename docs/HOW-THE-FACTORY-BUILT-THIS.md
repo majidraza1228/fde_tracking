@@ -142,10 +142,5 @@ head branches" in the repo settings), or retarget the next PR before merging it.
   checking the agent `tools:` line if you see the same.
 
 ## Do it yourself
-```bash
-claude                                        # inside this repo; hooks and CLAUDE.md load
-/new-spec "Export and import topics as a JSON backup"
-npm run factory:wt -- new TASK-004
-cd ../fde_tracking-worktrees/task-004 && claude "/ship-ticket specs/TASK-004-*.md"
-npm run factory:trace                         # what the hooks saw
-```
+The full, ordered CLI steps for shipping the next ticket are in the
+[README](../README.md#ship-a-new-feature-yourself-claude-code-cli).
