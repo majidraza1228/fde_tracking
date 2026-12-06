@@ -10,3 +10,4 @@ Every backlog ticket becomes a spec here before any code is written.
 | Ticket | Title |
 | --- | --- |
 | [TASK-001](TASK-001-manage-topics.md) | Add, edit and delete topics, with a starter FDE topic pack |
+| [TASK-002](TASK-002-spaced-review.md) | Spaced-repetition reviews and a "Due today" queue |

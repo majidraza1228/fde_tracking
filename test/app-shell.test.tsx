@@ -3,10 +3,10 @@ import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import { systemClock } from "../src/clock";
 import { STORAGE_KEY, loadTopics, saveTopics } from "../src/topics/storage";
-import { fixedClock, memoryStorage } from "./helpers";
+import { NO_REVIEW, fixedClock, memoryStorage } from "./helpers";
 
 const scaffoldTopic = { id: "t1", title: "Design a rate limiter", category: "System design", createdAt: "2026-01-01T00:00:00.000Z" } as const;
-const topic = { ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt } as const;
+const topic = { ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt, ...NO_REVIEW } as const;
 
 describe("app shell", () => {
   it("shows the title and an empty state with a saved empty list", () => {
@@ -32,7 +32,7 @@ describe("topic storage", () => {
 
   it("fills defaults when loading a scaffold-shape topic", () => {
     const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify([scaffoldTopic]) });
-    expect(loadTopics(storage)).toEqual([{ ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt }]);
+    expect(loadTopics(storage)).toEqual([{ ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt, ...NO_REVIEW }]);
   });
 
   it.each([["not json"], ['[{"id":""}]'], ['{"a":1}']])("treats corrupt data %s as empty", (raw) => {
