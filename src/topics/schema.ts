@@ -14,12 +14,27 @@ export const CATEGORIES = [
 export const CategorySchema = z.enum(CATEGORIES);
 export type Category = z.infer<typeof CategorySchema>;
 
-export const TopicSchema = z.object({
-  id: z.string().min(1),
-  title: z.string().trim().min(1).max(120),
-  category: CategorySchema,
-  createdAt: z.iso.datetime(),
-});
-export type Topic = z.infer<typeof TopicSchema>;
+export const STATUSES = ["todo", "learning", "confident"] as const;
+export const StatusSchema = z.enum(STATUSES);
+export type Status = z.infer<typeof StatusSchema>;
+
+export const MAX_TITLE = 120;
+export const MAX_NOTES = 2000;
+export const MAX_CONFIDENCE = 5;
+
+/** New fields have defaults and `updatedAt` falls back to `createdAt`, so scaffold data still loads. */
+export const TopicSchema = z
+  .object({
+    id: z.string().min(1),
+    title: z.string().trim().min(1).max(MAX_TITLE),
+    category: CategorySchema,
+    status: StatusSchema.default("todo"),
+    confidence: z.number().int().min(0).max(MAX_CONFIDENCE).default(0),
+    notes: z.string().max(MAX_NOTES).default(""),
+    createdAt: z.iso.datetime(),
+    updatedAt: z.iso.datetime().optional(),
+  })
+  .transform((t) => ({ ...t, updatedAt: t.updatedAt ?? t.createdAt }));
+export type Topic = z.output<typeof TopicSchema>;
 
 export const TopicListSchema = z.array(TopicSchema);
