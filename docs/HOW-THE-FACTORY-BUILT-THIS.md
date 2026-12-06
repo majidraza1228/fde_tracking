@@ -116,14 +116,18 @@ and tests on every commit) and opened as a PR from the template with the verdict
 CI ran both factory checks on every PR: "Secrets, lint, typecheck, test, coverage, build" and "Spec
 linked and reviewed" (which fails any `src/` change without a spec carrying `**Verdict:** APPROVE`).
 
-The tickets touch the same files, so the PRs are stacked: #2 is based on #1 and #3 on #2. Merge
-them in order; GitHub retargets the next one to `main` after each merge.
+The tickets touch the same files, so the PRs were stacked: #2 based on #1, and #3 on #2. GitHub
+only retargets a stacked PR to `main` when the merged PR's branch is deleted. Here it was not, so
+#2 merged into the TASK-001 branch instead of `main`. #3 was then retargeted to `main` and carries
+TASK-002 and TASK-003 together. Lesson: delete the branch on merge (or enable "Automatically delete
+head branches" in the repo settings), or retarget the next PR before merging it.
 
 ## What the factory caught, and what changed because of it
 | Caught | By | Outcome |
 | --- | --- | --- |
 | Lint errors in tests the builder may not touch | `npm run verify` inside the builder | New rule in `.claude/agents/test-writer.md`: run `npx eslint test` before handing off. TASK-002 and TASK-003 had no such hand-back. |
 | Scaffold tests made obsolete by new behaviour | planner | Listed in the plan up front, so the test-writer changed exactly those two |
+| Stacked PR merged into its parent branch, not `main` | human merge, spotted afterwards | #3 retargeted to `main`; process note added above |
 | Time-zone bugs in due dates | reviewer | Suite re-run in two extreme time zones; none found |
 | Label collisions breaking role-based tests | planner | Designed around before any code |
 
