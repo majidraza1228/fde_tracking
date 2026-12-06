@@ -20,7 +20,10 @@ npm run build      # static site in dist/
 to Netlify, Vercel or Cloudflare Pages (build command `npm run build`, output `dist`), or publish
 `dist/` with GitHub Pages.
 
-## Ship a new feature yourself (Claude Code CLI)
+## Ship a new feature yourself (Claude Code CLI or Claude desktop app)
+New to this? Machine setup, the desktop-app path and troubleshooting are in the factory's
+[getting-started guide](https://github.com/majidraza1228/software-factory/blob/main/docs/GETTING-STARTED.md).
+Lines starting with `#   /` below are typed **inside Claude**, not in the terminal.
 Every feature goes through the factory. Run these in order.
 
 ```bash
@@ -51,6 +54,12 @@ claude "/ship-ticket specs/TASK-004-json-backup.md"   # use the exact name from 
 npm run factory:trace               # what the hooks saw and blocked
 cat .factory/runs/latest-verify.log # must show exit: 0
 ```
+
+**Using the Claude desktop app instead?** Open the **Code** tab, start a session with the **Local**
+environment and **Open folder…** set to `~/factory/fde_tracking`, run `npm install` in the terminal pane
+(**Ctrl+`**), and type `/new-spec "..."` in the prompt box. After `npm run factory:wt -- new TASK-004`,
+start a new session with the folder `~/factory/fde_tracking-worktrees/task-004` and type
+`/ship-ticket specs/TASK-004-<slug>.md`. The same hooks and agents run.
 
 Then review the PR on GitHub (CI must be green) and merge it. Clean up with
 `cd ~/factory/fde_tracking && npm run factory:wt -- remove TASK-004`. For several tickets at once:
