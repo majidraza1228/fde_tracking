@@ -1,11 +1,14 @@
 import {
+  CATEGORIES,
   MAX_CONFIDENCE,
   MAX_INTERVAL_DAYS,
   MAX_NOTES,
   MAX_TITLE,
   type Category,
+  type CategoryFilter,
   type Rating,
   type Status,
+  type StatusFilter,
   type Topic,
 } from "./schema";
 import { STARTER_TOPICS } from "./starter";
@@ -149,4 +152,56 @@ export function dueTopics(topics: readonly Topic[], nowIso: string): Topic[] {
       (a, b) =>
         (a.nextReviewOn ?? "").localeCompare(b.nextReviewOn ?? "") || a.title.localeCompare(b.title, "en"),
     );
+}
+
+export interface TopicFilter {
+  category: CategoryFilter;
+  status: StatusFilter;
+  query: string;
+}
+export const DEFAULT_FILTER: TopicFilter = { category: "all", status: "all", query: "" };
+
+/** Keeps the topics that match every criterion, in input order. Does not mutate the input. */
+export function filterTopics(topics: readonly Topic[], filter: TopicFilter): Topic[] {
+  const q = filter.query.trim().toLowerCase();
+  return topics.filter(
+    (t) =>
+      (filter.category === "all" || t.category === filter.category) &&
+      (filter.status === "all" || t.status === filter.status) &&
+      (q === "" || t.title.toLowerCase().includes(q) || t.notes.toLowerCase().includes(q)),
+  );
+}
+
+export interface CategoryProgress {
+  category: Category;
+  total: number;
+  confident: number;
+  avgConfidence: number | null;
+}
+export interface ProgressSummary {
+  rows: CategoryProgress[];
+  total: number;
+  confident: number;
+  percentConfident: number;
+}
+
+export function progressSummary(topics: readonly Topic[]): ProgressSummary {
+  const rows = CATEGORIES.map((category): CategoryProgress => {
+    const inCat = topics.filter((t) => t.category === category);
+    const sum = inCat.reduce((acc, t) => acc + t.confidence, 0);
+    return {
+      category,
+      total: inCat.length,
+      confident: inCat.filter((t) => t.status === "confident").length,
+      avgConfidence: inCat.length === 0 ? null : sum / inCat.length,
+    };
+  });
+  const confident = topics.filter((t) => t.status === "confident").length;
+  const total = topics.length;
+  return { rows, total, confident, percentConfident: total === 0 ? 0 : Math.round((100 * confident) / total) };
+}
+
+/** "-" for null, otherwise one decimal place. */
+export function formatAvgConfidence(avg: number | null): string {
+  return avg === null ? "-" : avg.toFixed(1);
 }

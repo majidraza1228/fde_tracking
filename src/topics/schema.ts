@@ -47,3 +47,10 @@ export const TopicSchema = z
 export type Topic = z.output<typeof TopicSchema>;
 
 export const TopicListSchema = z.array(TopicSchema);
+
+/** Filter choices are UI-only state and are never saved. */
+export const ALL = "all" as const;
+export const CategoryFilterSchema = z.union([z.literal(ALL), CategorySchema]);
+export type CategoryFilter = z.infer<typeof CategoryFilterSchema>;
+export const StatusFilterSchema = z.union([z.literal(ALL), StatusSchema]);
+export type StatusFilter = z.infer<typeof StatusFilterSchema>;
