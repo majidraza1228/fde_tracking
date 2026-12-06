@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { App } from "../src/App";
 import type { Topic } from "../src/topics/schema";
 import { STORAGE_KEY, loadTopics } from "../src/topics/storage";
-import { fixedClock, memoryStorage } from "./helpers";
+import { NO_REVIEW, fixedClock, memoryStorage } from "./helpers";
 
 const T0 = "2026-01-01T00:00:00.000Z";
 const full = (id: string, title: string, category: Topic["category"] = "Coding"): Topic => ({
@@ -16,6 +16,7 @@ const full = (id: string, title: string, category: Topic["category"] = "Coding")
   notes: "",
   createdAt: T0,
   updatedAt: T0,
+  ...NO_REVIEW,
 });
 
 function counter() {
@@ -61,7 +62,7 @@ describe("starter pack", () => {
     const { storage } = setup([scaffold]);
     expect(items()).toHaveLength(1);
     expect(items()[0]).toHaveTextContent("Old topic");
-    expect(loadTopics(storage)).toEqual([{ ...scaffold, status: "todo", confidence: 0, notes: "", updatedAt: T0 }]);
+    expect(loadTopics(storage)).toEqual([{ ...scaffold, status: "todo", confidence: 0, notes: "", updatedAt: T0, ...NO_REVIEW }]);
   });
 });
 
@@ -84,6 +85,7 @@ describe("add topic", () => {
         notes: "",
         createdAt: "2026-01-05T09:00:00.000Z",
         updatedAt: "2026-01-05T09:00:00.000Z",
+        ...NO_REVIEW,
       },
     ]);
   });
@@ -127,6 +129,7 @@ describe("edit topic", () => {
         notes: "some notes",
         createdAt: T0,
         updatedAt: "2026-02-01T12:00:00.000Z",
+        ...NO_REVIEW,
       },
       full("b", "Beta", "Behavioral"),
     ]);
