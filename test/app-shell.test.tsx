@@ -5,11 +5,12 @@ import { systemClock } from "../src/clock";
 import { STORAGE_KEY, loadTopics, saveTopics } from "../src/topics/storage";
 import { fixedClock, memoryStorage } from "./helpers";
 
-const topic = { id: "t1", title: "Design a rate limiter", category: "System design", createdAt: "2026-01-01T00:00:00.000Z" } as const;
+const scaffoldTopic = { id: "t1", title: "Design a rate limiter", category: "System design", createdAt: "2026-01-01T00:00:00.000Z" } as const;
+const topic = { ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt } as const;
 
 describe("app shell", () => {
-  it("shows the title and an empty state with no saved topics", () => {
-    render(<App storage={memoryStorage()} now={fixedClock()} />);
+  it("shows the title and an empty state with a saved empty list", () => {
+    render(<App storage={memoryStorage({ [STORAGE_KEY]: "[]" })} now={fixedClock()} />);
     expect(screen.getByRole("heading", { name: "FDE Tracker" })).toBeInTheDocument();
     expect(screen.getByRole("status")).toHaveTextContent("No topics yet.");
   });
@@ -27,6 +28,11 @@ describe("topic storage", () => {
     const storage = memoryStorage();
     saveTopics(storage, [topic]);
     expect(loadTopics(storage)).toEqual([topic]);
+  });
+
+  it("fills defaults when loading a scaffold-shape topic", () => {
+    const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify([scaffoldTopic]) });
+    expect(loadTopics(storage)).toEqual([{ ...scaffoldTopic, status: "todo", confidence: 0, notes: "", updatedAt: scaffoldTopic.createdAt }]);
   });
 
   it.each([["not json"], ['[{"id":""}]'], ['{"a":1}']])("treats corrupt data %s as empty", (raw) => {

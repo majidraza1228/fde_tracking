@@ -1,15 +1,54 @@
-import { useState } from "react";
-import type { Clock } from "./clock";
-import { loadTopics, type KeyValueStorage } from "./topics/storage";
+import { useEffect, useState } from "react";
+import { systemClock, type Clock } from "./clock";
+import { loadSavedTopics, saveTopics, type KeyValueStorage } from "./topics/storage";
+import {
+  addTopic,
+  createStarterTopics,
+  deleteTopic,
+  updateTopic,
+  type NewTopicInput,
+  type TopicEdit,
+  type TopicResult,
+} from "./topics/store";
+import type { Topic } from "./topics/schema";
+import { AddTopicForm } from "./ui/AddTopicForm";
+import { TopicList } from "./ui/TopicList";
 
 export interface AppProps {
   storage?: KeyValueStorage;
-  /** Injected clock; used by scheduling features. */
+  /** Injected clock. */
   now?: Clock;
+  /** Injected id generator. */
+  newId?: () => string;
 }
 
-export function App({ storage = window.localStorage }: AppProps) {
-  const [topics] = useState(() => loadTopics(storage));
+export function App({ storage = window.localStorage, now = systemClock, newId = () => crypto.randomUUID() }: AppProps) {
+  const [initial] = useState(() => {
+    const saved = loadSavedTopics(storage);
+    return saved === null
+      ? { topics: createStarterTopics(now().toISOString(), newId), seeded: true }
+      : { topics: saved, seeded: false };
+  });
+  const [topics, setTopics] = useState<Topic[]>(initial.topics);
+
+  useEffect(() => {
+    if (initial.seeded) saveTopics(storage, initial.topics);
+    // Mount-only: persist the starter pack once.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  function commit(result: TopicResult): string | null {
+    if (!result.ok) return result.error;
+    setTopics(result.topics);
+    saveTopics(storage, result.topics);
+    return null;
+  }
+
+  const onAdd = (input: NewTopicInput) => commit(addTopic(topics, input, now().toISOString(), newId()));
+  const onUpdate = (id: string, edit: TopicEdit) => commit(updateTopic(topics, id, edit, now().toISOString()));
+  const onDelete = (id: string) => {
+    commit({ ok: true, topics: deleteTopic(topics, id) });
+  };
 
   return (
     <main className="app">
@@ -17,16 +56,11 @@ export function App({ storage = window.localStorage }: AppProps) {
         <h1>FDE Tracker</h1>
         <p className="tagline">Track and review your Forward Deployed Engineer topics.</p>
       </header>
+      <AddTopicForm onAdd={onAdd} />
       {topics.length === 0 ? (
         <p role="status">No topics yet.</p>
       ) : (
-        <ul aria-label="Topics">
-          {topics.map((t) => (
-            <li key={t.id}>
-              {t.title} <span className="category">{t.category}</span>
-            </li>
-          ))}
-        </ul>
+        <TopicList topics={topics} onUpdate={onUpdate} onDelete={onDelete} />
       )}
     </main>
   );
