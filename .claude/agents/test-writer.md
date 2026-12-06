@@ -21,8 +21,9 @@ Rules:
 Steps:
 1. Read `CLAUDE.md`, the spec, and existing tests to match style.
 2. Write the tests.
-3. Run `npx vitest run` and confirm the new tests **fail for the right reason** (missing behaviour,
+3. Run `npx eslint test` and fix every lint error in your tests (the builder may not touch them).
+4. Run `npx vitest run` and confirm the new tests **fail for the right reason** (missing behaviour,
    not syntax or import errors). Typecheck errors from not-yet-existing exports are acceptable.
-4. Set the spec front-matter `status: in_progress`.
+5. Set the spec front-matter `status: in_progress`.
 
 Finish with: number of tests added per AC, and the failing test names.
