@@ -39,3 +39,27 @@ input, select, textarea { font: inherit; padding: 4px 8px; border: 1px solid #d0
   .status-learning { background: #3a2f00; color: #f2cc60; }
   .status-confident { background: #0f2e1a; color: #7ee787; }
 }
+
+.due-today { background: #ddf4ff; border: 1px solid #54aeff; border-radius: 8px; padding: 12px 16px; margin-bottom: 16px; }
+.due-today h2 { margin: 0 0 4px; font-size: 1.1rem; }
+.due-today p { margin: 0 0 8px; }
+.due-today .due-count { font-weight: 600; color: #0969da; }
+.due-today ul { margin: 0; }
+.due-today li { margin-bottom: 4px; padding: 6px 12px; }
+.next-review { font-size: 0.8rem; color: #57606a; }
+.topic { flex-wrap: wrap; }
+.review-btn { border-color: #1f6feb; color: #0969da; }
+.rating-group { flex-basis: 100%; display: flex; gap: 8px; padding-top: 8px; }
+.rating { min-width: 64px; font-weight: 600; }
+.rating-again { border-color: #cf222e; color: #cf222e; }
+.rating-hard { border-color: #d4a72c; color: #7d4e00; }
+.rating-good { border-color: #1f883d; color: #1a7f37; }
+.rating-easy { border-color: #1f6feb; color: #0969da; }
+@media (prefers-color-scheme: dark) {
+  .due-today { background: #0c2d6b; border-color: #1f6feb; }
+  .due-today .due-count, .review-btn, .rating-easy { color: #79c0ff; }
+  .next-review { color: #8b949e; }
+  .rating-again { color: #ff7b72; }
+  .rating-hard { color: #f2cc60; }
+  .rating-good { color: #7ee787; }
+}

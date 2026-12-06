@@ -22,3 +22,6 @@ export function fixedClock(iso = "2026-01-05T09:00:00.000Z"): Clock & { set(next
   };
   return clock;
 }
+
+/** Review fields of a topic that was never reviewed (TASK-002 defaults). */
+export const NO_REVIEW = { reviewCount: 0, intervalDays: 0, lastReviewedAt: null, nextReviewOn: null } as const;

@@ -5,13 +5,16 @@ import {
   addTopic,
   createStarterTopics,
   deleteTopic,
+  dueTopics,
+  reviewTopic,
   updateTopic,
   type NewTopicInput,
   type TopicEdit,
   type TopicResult,
 } from "./topics/store";
-import type { Topic } from "./topics/schema";
+import type { Rating, Topic } from "./topics/schema";
 import { AddTopicForm } from "./ui/AddTopicForm";
+import { DueToday } from "./ui/DueToday";
 import { TopicList } from "./ui/TopicList";
 
 export interface AppProps {
@@ -49,6 +52,10 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
   const onDelete = (id: string) => {
     commit({ ok: true, topics: deleteTopic(topics, id) });
   };
+  const onReview = (id: string, rating: Rating) => {
+    commit({ ok: true, topics: reviewTopic(topics, id, rating, now().toISOString()) });
+  };
+  const due = dueTopics(topics, now().toISOString());
 
   return (
     <main className="app">
@@ -57,10 +64,11 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
         <p className="tagline">Track and review your Forward Deployed Engineer topics.</p>
       </header>
       <AddTopicForm onAdd={onAdd} />
+      <DueToday topics={due} />
       {topics.length === 0 ? (
         <p role="status">No topics yet.</p>
       ) : (
-        <TopicList topics={topics} onUpdate={onUpdate} onDelete={onDelete} />
+        <TopicList topics={topics} onUpdate={onUpdate} onDelete={onDelete} onReview={onReview} />
       )}
     </main>
   );

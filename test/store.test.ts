@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { CATEGORIES, type Topic } from "../src/topics/schema";
 import { STORAGE_KEY, loadSavedTopics, loadTopics } from "../src/topics/storage";
 import { TITLE_REQUIRED, addTopic, createStarterTopics, deleteTopic, updateTopic } from "../src/topics/store";
-import { memoryStorage } from "./helpers";
+import { NO_REVIEW, memoryStorage } from "./helpers";
 
 const NOW = "2026-01-05T09:00:00.000Z";
 const LATER = "2026-01-06T10:00:00.000Z";
@@ -15,6 +15,7 @@ const base: Topic = {
   notes: "",
   createdAt: "2026-01-01T00:00:00.000Z",
   updatedAt: "2026-01-01T00:00:00.000Z",
+  ...NO_REVIEW,
 };
 const other: Topic = { ...base, id: "b", title: "Beta", category: "Behavioral" };
 const edit = { title: "New", category: "Data and SQL", status: "learning", confidence: 3, notes: "hi" } as const;
@@ -42,7 +43,7 @@ describe("addTopic", () => {
     const res = addTopic(input, { title: "  Gamma  ", category: "Coding" }, NOW, "g");
     expect(res).toEqual({
       ok: true,
-      topics: [base, { id: "g", title: "Gamma", category: "Coding", status: "todo", confidence: 0, notes: "", createdAt: NOW, updatedAt: NOW }],
+      topics: [base, { id: "g", title: "Gamma", category: "Coding", status: "todo", confidence: 0, notes: "", createdAt: NOW, updatedAt: NOW, ...NO_REVIEW }],
     });
     expect(input).toEqual([base]);
   });
@@ -119,6 +120,6 @@ describe("loadSavedTopics", () => {
   it("AC8: fills defaults for scaffold-shape topics", () => {
     const scaffold = { id: "t1", title: "Old", category: "Coding", createdAt: "2026-01-01T00:00:00.000Z" };
     const storage = memoryStorage({ [STORAGE_KEY]: JSON.stringify([scaffold]) });
-    expect(loadTopics(storage)).toEqual([{ ...scaffold, status: "todo", confidence: 0, notes: "", updatedAt: scaffold.createdAt }]);
+    expect(loadTopics(storage)).toEqual([{ ...scaffold, status: "todo", confidence: 0, notes: "", updatedAt: scaffold.createdAt, ...NO_REVIEW }]);
   });
 });
