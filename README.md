@@ -87,5 +87,5 @@ Deterministic gates block bad code before a human reviews it:
 | `pre-commit`, `commit-msg` | `.githooks/` | secrets, lint, type, test failures; commits without a ticket id |
 | CI | `.github/workflows/ci.yml` | the same checks plus build, and `src/` changes without an approved spec |
 
-See [`docs/HOW-THE-FACTORY-BUILT-THIS.md`](docs/HOW-THE-FACTORY-BUILT-THIS.md) for a step-by-step record of the factory building this app, `CLAUDE.md` for the rules agents follow, `PLAYBOOK.md` for the rollout, and `docs/backlog.md`
+See [`docs/HOW-THE-FACTORY-BUILT-THIS.md`](docs/HOW-THE-FACTORY-BUILT-THIS.md) for a step-by-step record of the factory building this app, `AGENTS.md` for the rules every agent follows (Claude Code, Copilot, Codex; `CLAUDE.md` imports it), `PLAYBOOK.md` for the rollout, and `docs/backlog.md`
 for what is next.
