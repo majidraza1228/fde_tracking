@@ -1,13 +1,16 @@
 import { useEffect, useState } from "react";
 import { systemClock, type Clock } from "./clock";
+import { AGENT_DESIGN_PACK } from "./topics/agentDesignPack";
 import { loadSavedTopics, saveTopics, type KeyValueStorage } from "./topics/storage";
 import {
   DEFAULT_FILTER,
+  addPack,
   addTopic,
   createStarterTopics,
   deleteTopic,
   dueTopics,
   filterTopics,
+  missingPackTopics,
   progressSummary,
   reviewTopic,
   updateTopic,
@@ -20,6 +23,7 @@ import type { Rating, Topic } from "./topics/schema";
 import { AddTopicForm } from "./ui/AddTopicForm";
 import { DueToday } from "./ui/DueToday";
 import { ProgressSummary } from "./ui/ProgressSummary";
+import { StudyPacks } from "./ui/StudyPacks";
 import { TopicFilters } from "./ui/TopicFilters";
 import { TopicList } from "./ui/TopicList";
 
@@ -62,6 +66,9 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
   const onReview = (id: string, rating: Rating) => {
     commit({ ok: true, topics: reviewTopic(topics, id, rating, now().toISOString()) });
   };
+  const onAddPack = () => {
+    commit({ ok: true, topics: addPack(topics, AGENT_DESIGN_PACK, now().toISOString(), newId) });
+  };
   const due = dueTopics(topics, now().toISOString());
   const visible = filterTopics(topics, filter);
   const summary = progressSummary(topics);
@@ -75,6 +82,11 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
       <AddTopicForm onAdd={onAdd} />
       <DueToday topics={due} />
       <ProgressSummary summary={summary} />
+      <StudyPacks
+        missing={missingPackTopics(topics, AGENT_DESIGN_PACK).length}
+        total={AGENT_DESIGN_PACK.length}
+        onAdd={onAddPack}
+      />
       <TopicFilters filter={filter} onChange={setFilter} shown={visible.length} total={topics.length} />
       {topics.length === 0 ? (
         <p role="status">No topics yet.</p>

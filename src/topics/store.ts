@@ -34,14 +34,12 @@ function validateTitle(title: string): string | null {
   return null;
 }
 
-export function addTopic(topics: readonly Topic[], input: NewTopicInput, nowIso: string, id: string): TopicResult {
-  const title = input.title.trim();
-  const error = validateTitle(title);
-  if (error) return { ok: false, error };
-  const topic: Topic = {
+/** A topic with no progress yet. */
+function blankTopic({ title, category }: NewTopicInput, nowIso: string, id: string): Topic {
+  return {
     id,
     title,
-    category: input.category,
+    category,
     status: "todo",
     confidence: 0,
     notes: "",
@@ -52,6 +50,13 @@ export function addTopic(topics: readonly Topic[], input: NewTopicInput, nowIso:
     createdAt: nowIso,
     updatedAt: nowIso,
   };
+}
+
+export function addTopic(topics: readonly Topic[], input: NewTopicInput, nowIso: string, id: string): TopicResult {
+  const title = input.title.trim();
+  const error = validateTitle(title);
+  if (error) return { ok: false, error };
+  const topic = blankTopic({ title, category: input.category }, nowIso, id);
   return { ok: true, topics: [...topics, topic] };
 }
 
@@ -74,20 +79,32 @@ export function deleteTopic(topics: readonly Topic[], id: string): Topic[] {
 }
 
 export function createStarterTopics(nowIso: string, newId: () => string): Topic[] {
-  return STARTER_TOPICS.map((s) => ({
-    id: newId(),
-    title: s.title,
-    category: s.category,
-    status: "todo" as const,
-    confidence: 0,
-    notes: "",
-    reviewCount: 0,
-    intervalDays: 0,
-    lastReviewedAt: null,
-    nextReviewOn: null,
-    createdAt: nowIso,
-    updatedAt: nowIso,
-  }));
+  return STARTER_TOPICS.map((s) => blankTopic(s, nowIso, newId()));
+}
+
+export interface PackTopic {
+  title: string;
+  category: Category;
+  notes: string;
+}
+
+const titleKey = (title: string): string => title.trim().toLowerCase();
+
+/** Pack topics whose title is not in `topics`, ignoring case and surrounding spaces, in pack order. */
+export function missingPackTopics(topics: readonly Topic[], pack: readonly PackTopic[]): PackTopic[] {
+  const have = new Set(topics.map((t) => titleKey(t.title)));
+  return pack.filter((p) => !have.has(titleKey(p.title)));
+}
+
+/** Appends the missing pack topics. Existing topics are never changed or reordered. */
+export function addPack(
+  topics: readonly Topic[],
+  pack: readonly PackTopic[],
+  nowIso: string,
+  newId: () => string,
+): Topic[] {
+  const added = missingPackTopics(topics, pack).map((p) => ({ ...blankTopic(p, nowIso, newId()), notes: p.notes }));
+  return [...topics, ...added];
 }
 
 export function nextInterval(prev: number, rating: Rating): number {

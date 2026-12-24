@@ -20,6 +20,8 @@ export type Status = z.infer<typeof StatusSchema>;
 
 export const MAX_TITLE = 120;
 export const MAX_NOTES = 2000;
+/** Notes longer than this are collapsed in the topic list. */
+export const LONG_NOTES = 300;
 export const MAX_CONFIDENCE = 5;
 export const MAX_INTERVAL_DAYS = 180;
 
