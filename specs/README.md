@@ -13,3 +13,4 @@ Every backlog ticket becomes a spec here before any code is written.
 | [TASK-002](TASK-002-spaced-review.md) | Spaced-repetition reviews and a "Due today" queue |
 | [TASK-003](TASK-003-filter-and-progress.md) | Filter, search and progress summary by category |
 | [TASK-005](TASK-005-github-pages.md) | Publish the app to GitHub Pages from CI |
+| [TASK-006](TASK-006-agent-design-pack.md) | Add an AI agent system design study pack |

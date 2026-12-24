@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RATINGS, type Rating, type Topic } from "../topics/schema";
+import { LONG_NOTES, RATINGS, type Rating, type Topic } from "../topics/schema";
 import type { TopicEdit } from "../topics/store";
 import { EditTopicForm } from "./EditTopicForm";
 
@@ -39,7 +39,14 @@ export function TopicList({ topics, onUpdate, onDelete, onReview }: TopicListPro
                 <span className="next-review">
                   {t.nextReviewOn === null ? "Not reviewed yet" : `Next review: ${t.nextReviewOn}`}
                 </span>
-                {t.notes && <p className="notes">{t.notes}</p>}
+                {t.notes.length > LONG_NOTES ? (
+                  <details className="long-notes">
+                    <summary>Show notes</summary>
+                    <p className="notes">{t.notes}</p>
+                  </details>
+                ) : (
+                  t.notes && <p className="notes">{t.notes}</p>
+                )}
               </div>
               <div className="actions">
                 <button
