@@ -6,4 +6,4 @@ Tickets are written as specs in [`specs/`](../specs). This file is the ordered q
 2. **TASK-002** Spaced-repetition reviews and a "Due today" queue: [spec](../specs/TASK-002-spaced-review.md)
 3. **TASK-003** Filter, search and progress summary by category: [spec](../specs/TASK-003-filter-and-progress.md)
 4. TASK-004 Export and import topics as a JSON backup: not yet specced
-5. TASK-005 Deploy to a free static host from CI: not yet specced
+5. **TASK-005** Publish the app to GitHub Pages from CI: [spec](../specs/TASK-005-github-pages.md)

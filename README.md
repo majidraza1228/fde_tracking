@@ -16,9 +16,14 @@ npm run build      # static site in dist/
 ```
 
 ## Deploy for free
-`npm run build` produces a plain static folder (`dist/`) with relative asset paths. Connect this repo
-to Netlify, Vercel or Cloudflare Pages (build command `npm run build`, output `dist`), or publish
-`dist/` with GitHub Pages.
+Every merge to `main` runs the checks, builds the app and publishes it with GitHub Pages to
+<https://majidraza1228.github.io/fde_tracking/>. Each visitor's topics stay in their own browser.
+
+One-time setup: in **Settings > Pages**, set **Source** to **GitHub Actions**. If that was done after a
+merge, open **Actions > Publish to GitHub Pages** and choose **Run workflow**.
+
+`npm run build` also produces a plain static folder (`dist/`) with relative asset paths, so Netlify,
+Vercel or Cloudflare Pages work too (build command `npm run build`, output `dist`).
 
 ## Ship a new feature yourself (Claude Code CLI or Claude desktop app)
 New to this? Machine setup, the desktop-app path and troubleshooting are in the factory's
