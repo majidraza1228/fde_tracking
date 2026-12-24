@@ -14,3 +14,4 @@ Every backlog ticket becomes a spec here before any code is written.
 | [TASK-003](TASK-003-filter-and-progress.md) | Filter, search and progress summary by category |
 | [TASK-005](TASK-005-github-pages.md) | Publish the app to GitHub Pages from CI |
 | [TASK-006](TASK-006-agent-design-pack.md) | Add an AI agent system design study pack |
+| [TASK-007](TASK-007-topic-agent.md) | Add a topic feed that a study topic agent can grow |

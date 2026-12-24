@@ -1,0 +1,32 @@
+{
+  "topics": [
+    {
+      "title": "Agent question: Design memory that lasts across sessions",
+      "category": "System design",
+      "notes": "The question\nA coding assistant repeats the same mistakes every Monday. Design memory so it learns from past sessions. Try it for 30 minutes before reading on.\n\nWhy now\nClaude Managed Agents and the OpenAI Agents SDK both keep agent memory as files, and both tidy it up in a separate step after the work is done.\n\nAsk first\nWhose memory is it: one user, a team or everyone? What must never be saved? Who can correct it?\n\nA reasonable design\n- Keep two things apart: the message history of one chat, and lessons kept across chats.\n- Store lessons as small text files. Load a short summary first, then search for details only if needed.\n- Save lessons after the session, not in the middle of the task.\n- Run a clean-up job that merges duplicates and replaces old facts. Write to a new copy, so you can review it or throw it away.\n- Keep versions, so a bad memory can be traced and undone.\n\nDeep dives to expect\n- Poisoning: a web page tells the agent to \"remember\" a false rule, and later sessions trust it. Make shared memory read-only for agents that read untrusted text.\n- Two sessions edit one file. Save only if the file has not changed since you read it, else read again and retry.\n- Stale facts: treat memory as a hint and check it against the real system.\n\nMeasure\nRepeated mistakes per week, task success with and without memory, and wrong memories found in review.\n\nCheck yourself\n- A user says \"forget that\". What has to be deleted?\n- When is no memory the better choice?",
+      "sources": [
+        "https://platform.claude.com/docs/en/managed-agents/memory",
+        "https://platform.claude.com/docs/en/managed-agents/dreams",
+        "https://openai.github.io/openai-agents-python/sandbox/memory/"
+      ]
+    },
+    {
+      "title": "Agent question: Design an autonomous team of 20 agents",
+      "category": "System design",
+      "notes": "The question\nA company wants 20 agents to move a large codebase to a new framework with little supervision. Design it. Try it for 30 minutes before reading on.\n\nWhy now\nOpenAI's Agents API can run subagents in parallel under a limit you set. Anthropic published data in December 2026 on how its own agent teams scale.\n\nAsk first\nCan the work be split into independent parts? What checks prove a part is done? What may agents merge alone?\n\nDo the numbers\nAnthropic scored how much faster a team gets as it grows: 0 is no help, 1 means twice the agents is twice as fast. Its 14 tests ranged from 0.38 to 0.91. In one test, 20 agents matched the final result of 5 agents in about half the time. Four times the agents gave about twice the speed.\n\nA reasonable design\n- A lead splits the work into parts with clear owners and no shared files.\n- Each worker has its own context, branch and sandbox.\n- Automated tests decide what is done, not another agent's opinion.\n- Start with 3 to 5 agents. Add more only while finished work per dollar holds up.\n\nDeep dives to expect\n- Red tape: a team of agents at Anthropic asked another agent for permission 61,435 times in one day. Put routine permissions in code, and alert when messages grow faster than finished work.\n- Two workers change the same interface. Who decides?\n- A worker loops all night. Set limits on time, steps and spend.\n\nMeasure\nParts finished per day, rework, cost per part, and human review time.\n\nCheck yourself\nWhich part of this job would you keep to a single agent, and why?",
+      "sources": [
+        "https://www.anthropic.com/institute/scaling-agents",
+        "https://openai.com/index/introducing-the-agents-api/"
+      ]
+    },
+    {
+      "title": "Agent question: Design an agent platform that survives a crash",
+      "category": "System design",
+      "notes": "The question\nDesign a platform that runs thousands of agents for hours at a time. Any machine can die, and agents run code they wrote themselves. Try it for 30 minutes before reading on.\n\nWhy now\nAnthropic and OpenAI both describe splitting the agent loop from the sandbox where its code runs.\n\nAsk first\nHow long is a run? What may be lost in a crash? Which systems do agents sign in to? Where must data stay?\n\nA reasonable design\nThree parts that can fail separately:\n- Session: a log of every event, only ever added to, stored outside the other two.\n- Loop: calls the model and picks the next step. It holds no state, so a new one can read the log and carry on.\n- Sandbox: runs code and edits files. It is replaceable and is created only when needed.\n\nDeep dives to expect\n- The sandbox dies: report it to the model as a failed tool call, then start a new one from a snapshot.\n- The loop dies just after a payment was sent, before it was logged. Log the intent first, and use an idempotency key.\n- Secrets: generated code must never see them. A proxy outside the sandbox adds the credentials to each call.\n- Speed: Anthropic reported that median time to first token fell about 60% after the split, with containers started only when needed.\n\nTrade-off to say out loud\nMore parts means more to run and debug. For short tasks with no code execution, one process and a database may be enough.\n\nMeasure\nRuns resumed without lost work, time to first token, idle sandbox cost, and secrets found in sandboxes (should be zero).\n\nCheck yourself\nYou ship a new loop version while 2,000 runs are active. What happens to them?",
+      "sources": [
+        "https://www.anthropic.com/research/managed-agents",
+        "https://openai.com/index/the-next-evolution-of-the-agents-sdk/"
+      ]
+    }
+  ]
+}

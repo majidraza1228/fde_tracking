@@ -22,6 +22,7 @@ maintained through a spec-driven "Software Factory".
 ## Layout
 - `src/`: app (`App.tsx`, `clock.ts`, `topics/schema.ts`, `topics/store.ts`, `topics/storage.ts`,
   `ui/`); see `src/AGENTS.md`
+- `content/`: study topics written by the topic agent (`topics/*.json`) and the subjects that steer it
 - `test/`: Vitest + Testing Library in jsdom; see `test/AGENTS.md`
 - `specs/`: one spec per ticket; see `specs/AGENTS.md`
 - `.claude/agents/`: the instructions for each pipeline stage (any agent can read and follow them).
@@ -54,6 +55,10 @@ in order and do not skip one. Each stage's full instructions are in the file nam
 - Write the tests before the code, and do not change tests in the Build stage to make them pass.
 - A PR that changes `src/` must also update its `specs/TASK-*.md`, and that spec must hold the
   reviewer's `**Verdict:** APPROVE`. CI fails the PR otherwise.
+
+**Content-only exception.** A PR that only adds files to `content/topics/` changes no code, so it needs no
+spec or reviewer verdict. It follows `.claude/skills/add-study-topics/SKILL.md` instead, and still needs
+`npm run verify`, green CI and a human merge. If it touches anything else, the full pipeline applies.
 
 How each tool runs it:
 - **Claude Code**: `/new-spec "<idea>"`, then `/ship-ticket specs/<file>.md` (runs every stage with
