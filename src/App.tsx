@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { systemClock, type Clock } from "./clock";
 import { AGENT_DESIGN_PACK } from "./topics/agentDesignPack";
+import { TOPIC_FEED } from "./topics/feed";
 import { loadSavedTopics, saveTopics, type KeyValueStorage } from "./topics/storage";
 import {
   DEFAULT_FILTER,
@@ -15,6 +16,7 @@ import {
   reviewTopic,
   updateTopic,
   type NewTopicInput,
+  type PackTopic,
   type TopicFilter,
   type TopicEdit,
   type TopicResult,
@@ -22,6 +24,7 @@ import {
 import type { Rating, Topic } from "./topics/schema";
 import { AddTopicForm } from "./ui/AddTopicForm";
 import { DueToday } from "./ui/DueToday";
+import { NewTopics } from "./ui/NewTopics";
 import { ProgressSummary } from "./ui/ProgressSummary";
 import { StudyPacks } from "./ui/StudyPacks";
 import { TopicFilters } from "./ui/TopicFilters";
@@ -33,9 +36,16 @@ export interface AppProps {
   now?: Clock;
   /** Injected id generator. */
   newId?: () => string;
+  /** Topics written by the study topic agent. */
+  feed?: readonly PackTopic[];
 }
 
-export function App({ storage = window.localStorage, now = systemClock, newId = () => crypto.randomUUID() }: AppProps) {
+export function App({
+  storage = window.localStorage,
+  now = systemClock,
+  newId = () => crypto.randomUUID(),
+  feed = TOPIC_FEED,
+}: AppProps) {
   const [initial] = useState(() => {
     const saved = loadSavedTopics(storage);
     return saved === null
@@ -66,8 +76,8 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
   const onReview = (id: string, rating: Rating) => {
     commit({ ok: true, topics: reviewTopic(topics, id, rating, now().toISOString()) });
   };
-  const onAddPack = () => {
-    commit({ ok: true, topics: addPack(topics, AGENT_DESIGN_PACK, now().toISOString(), newId) });
+  const onAddPack = (pack: readonly PackTopic[]) => {
+    commit({ ok: true, topics: addPack(topics, pack, now().toISOString(), newId) });
   };
   const due = dueTopics(topics, now().toISOString());
   const visible = filterTopics(topics, filter);
@@ -82,10 +92,20 @@ export function App({ storage = window.localStorage, now = systemClock, newId = 
       <AddTopicForm onAdd={onAdd} />
       <DueToday topics={due} />
       <ProgressSummary summary={summary} />
+      {feed.length > 0 && (
+        <NewTopics
+          missing={missingPackTopics(topics, feed)}
+          onAdd={() => {
+            onAddPack(feed);
+          }}
+        />
+      )}
       <StudyPacks
         missing={missingPackTopics(topics, AGENT_DESIGN_PACK).length}
         total={AGENT_DESIGN_PACK.length}
-        onAdd={onAddPack}
+        onAdd={() => {
+          onAddPack(AGENT_DESIGN_PACK);
+        }}
       />
       <TopicFilters filter={filter} onChange={setFilter} shown={visible.length} total={topics.length} />
       {topics.length === 0 ? (

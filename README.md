@@ -71,6 +71,13 @@ Then review the PR on GitHub (CI must be green) and merge it. Clean up with
 `/parallel-tickets TASK-005 TASK-006`. Turn on "Automatically delete head branches" in the repo
 settings so stacked PRs retarget to `main` after each merge.
 
+## Add study topics with the agent
+The `add-study-topics` skill researches what is new in how OpenAI and Claude build agents, writes a few
+system design questions with study notes, and opens a pull request. Nothing reaches the app until you merge
+it; after that the questions appear under **New topics**. To run it yourself, open Claude Code in this repo
+and type `/add-study-topics`, or name a subject: `/add-study-topics agent memory`. Edit
+[`content/subjects.md`](content/subjects.md) to change what it looks for.
+
 ## How it is built: a Claude Code Software Factory
 Every change goes through the same pipeline, copied from
 [software-factory](https://github.com/majidraza1228/software-factory) using its `PLAYBOOK.md`:
