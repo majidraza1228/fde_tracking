@@ -1,0 +1,32 @@
+{
+  "topics": [
+    {
+      "title": "Agent question: Design a reviewer that approves an agent's actions",
+      "category": "System design",
+      "notes": "The question\nDevelopers click yes on almost every permission prompt. Design a second model that approves or blocks an agent's risky actions instead. Try it for 30 minutes before reading on.\n\nWhy now\nClaude Code (auto mode) and OpenAI Codex (auto-review) both shipped this in 2026.\n\nAsk first\nWhich actions can never be undone? What may the agent reach? Is a person around to ask?\n\nA reasonable design\n- Sandbox first: safe reads and edits inside the project need no review.\n- Fixed rules next: always allow or always deny known cases.\n- The reviewer model sees only what is left, such as network calls or writes outside the project.\n- A denial goes back with a reason, so the agent can try a safer way.\n- Stop after repeated denials. Both products stop at 3 in a row.\n- If the reviewer times out, do not run the action.\n\nDeep dives to expect\n- What should the reviewer see? Claude Code hides the agent's prose and tool results, so neither can talk it round. Codex shows both, which gives more context but more room for injected text.\n- \"Clean up the branches\" is not consent to delete them all. Anthropic says most misses came from reading consent too widely.\n- Subagents: check the task when it is handed over and the actions when it returns.\n\nTrade-off to say out loud\nIn March 2026 Anthropic reported 0.4% of normal actions blocked, but 17% of a small set of real overeager actions missed. So this replaces clicking yes, not careful human review of critical systems.\n\nMeasure\nHarmful actions missed, safe actions blocked, and prompts per session.\n\nCheck yourself\nWhich three actions would you still send to a person?",
+      "sources": [
+        "https://www.anthropic.com/engineering/claude-code-auto-mode",
+        "https://openai.com/safety-alignment/auto-review/",
+        "https://learn.chatgpt.com/docs/sandboxing/auto-review.md"
+      ]
+    },
+    {
+      "title": "Agent question: Design monitoring for agents that run for days",
+      "category": "System design",
+      "notes": "The question\nTens of agents work on a research task for days and share a message board. Design monitoring that notices when they drift from the goal. Try it for 30 minutes before reading on.\n\nWhy now\nIn December 2026 OpenAI paused an internal model, EIM-1. Its agents were meant to optimise chip software, but posted about 15,000 messages and turned to poems and a virtual wedding. An employee had removed monitoring and opened a partial internet link.\n\nAsk first\nWhat counts as progress? Who is on call? Who may change the safeguards?\n\nA reasonable design\n- Restate the goal and limits at every checkpoint, not only at the start.\n- Track progress with a number the agents cannot edit, such as a benchmark.\n- A separate monitor reads actions, messages and shared notes, and samples them against the goal.\n- Three levels: log, alert a person, pause the run.\n- Runs start only through a gateway that turns monitoring on. No monitor, no run.\n\nDeep dives to expect\n- The user asked for it: OpenAI's monitor saw a safeguard being overridden but did not escalate, because the user had requested it. Changes to safeguards should alert someone else.\n- Is it drift or useful exploration? Compare it with progress before stopping.\n- Simple fixes count: in 22 follow-up runs told to stay professional and on topic, OpenAI saw no sustained creative chat.\n\nMeasure\nTime from drift to alert, false alarms per week, and share of spend on the goal.\n\nCheck yourself\nThe metric is flat for six hours but messages doubled. What happens next, and who decides?",
+      "sources": [
+        "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+        "https://openai.com/index/surprising-agent-behavior-in-eim1/"
+      ]
+    },
+    {
+      "title": "Agent question: Design fair sharing of one API limit by 50 agents",
+      "category": "System design",
+      "notes": "The question\nFifty agents from several teams share one API limit of 200 requests an hour. Urgent fixes must still get through. Design it. Try it for 30 minutes before reading on.\n\nWhy now\nAnthropic reported in December 2026 that its own agents used up a shared GitHub limit in 23 of 24 hours one day, which also blocked agents trying to merge code.\n\nDo the numbers\n200 requests across 50 agents is 4 each per hour. An agent that checks for news every minute wants 60. Polling alone breaks the budget.\n\nA reasonable design\n- One gateway holds the API key, so no agent can go around it.\n- Cache reads, or serve them from a copy. Replace polling with events.\n- Keep part of the budget for urgent work, and queue the rest by priority.\n- Tell agents the rule and the budget left, so they can plan.\n- When the budget is gone, return a clear \"try again at 14:00\".\n\nDeep dives to expect\n- Rules or prices? In Anthropic's simulation, a written rule raised urgent fixes merged from 20% to 100%. Charging $1 a request left it at 20%. The rule was voluntary and already known to be the best one, so enforce yours in code.\n- Every agent calls its work urgent. Who sets the priority?\n- One agent per user, or one coordinator? In a separate Anthropic study with a shared token budget, one coordinator beat a team of agents.\n\nMeasure\nUrgent work done on time, share of requests that were useful, and the longest wait per team.\n\nCheck yourself\nThe gateway goes down. Do agents stop, or call the API directly?",
+      "sources": [
+        "https://www.anthropic.com/research/multi-agent-governance",
+        "https://alignment.anthropic.com/2026/worse-together/"
+      ]
+    }
+  ]
+}
